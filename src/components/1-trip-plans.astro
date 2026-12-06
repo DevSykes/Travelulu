@@ -1,13 +1,35 @@
 ---
-import { getTranslation } from "../Locals/index.js";
+import type { LangProps, StatItem } from "../interfaces/interface";
+import { getTranslation } from "../Locals/index";
 
-interface Props {
-  lang: string;
+interface Props extends LangProps {}
+
+interface StatCardConfig extends StatItem {
+  key: "locations" | "reviews" | "travellers";
+  iconSrc: string;
 }
 
 const { lang = "es" } = Astro.props;
 const t = getTranslation(lang);
 const content = t.tripPlans;
+
+const statsList: StatCardConfig[] = [
+  {
+    key: "locations",
+    ...content.stats.locations,
+    iconSrc: "/AirplaneTilt.avif",
+  },
+  {
+    key: "reviews",
+    ...content.stats.reviews,
+    iconSrc: "/GlobeHemisphereEast.avif",
+  },
+  {
+    key: "travellers",
+    ...content.stats.travellers,
+    iconSrc: "/Bicycle.avif",
+  },
+];
 
 // Styles
 const styles = {
@@ -86,54 +108,17 @@ const styles = {
   <!-- Stats -->
   <div class={styles.statsWrapper}>
     <div class={styles.statsGrid}>
-      <!-- Stat 1 -->
-      <div class={styles.statItem}>
-        <div class={styles.statIcon}>
-          <img
-            src="/AirplaneTilt.avif"
-            alt={content.stats.locations.iconAlt}
-            class={styles.statImg}
-          />
+      {statsList.map((stat) => (
+        <div class={styles.statItem}>
+          <div class={styles.statIcon}>
+            <img src={stat.iconSrc} alt={stat.iconAlt} class={styles.statImg} />
+          </div>
+          <div class={styles.statContent}>
+            <span class={styles.statNumber}>{stat.number}</span>
+            <p class={styles.statDesc}>{stat.description}</p>
+          </div>
         </div>
-        <div class={styles.statContent}>
-          <span class={styles.statNumber}>
-            {content.stats.locations.number}
-          </span>
-          <p class={styles.statDesc}>{content.stats.locations.description}</p>
-        </div>
-      </div>
-
-      <!-- Stat 2 -->
-      <div class={styles.statItem}>
-        <div class={styles.statIcon}>
-          <img
-            src="/GlobeHemisphereEast.avif"
-            alt={content.stats.reviews.iconAlt}
-            class={styles.statImg}
-          />
-        </div>
-        <div class={styles.statContent}>
-          <span class={styles.statNumber}>{content.stats.reviews.number}</span>
-          <p class={styles.statDesc}>{content.stats.reviews.description}</p>
-        </div>
-      </div>
-
-      <!-- Stat 3 -->
-      <div class={styles.statItem}>
-        <div class={styles.statIcon}>
-          <img
-            src="/Bicycle.avif"
-            alt={content.stats.travellers.iconAlt}
-            class={styles.statImg}
-          />
-        </div>
-        <div class={styles.statContent}>
-          <span class={styles.statNumber}>
-            {content.stats.travellers.number}
-          </span>
-          <p class={styles.statDesc}>{content.stats.travellers.description}</p>
-        </div>
-      </div>
+      ))}
     </div>
   </div>
 </section>

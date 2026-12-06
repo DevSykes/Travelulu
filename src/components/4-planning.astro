@@ -1,16 +1,15 @@
 ---
-import { getTranslation } from "../Locals/index.js";
+import type { LangProps } from "../interfaces/interface";
+import { getTranslation } from "../Locals/index";
 
-interface Props {
-  lang: string;
-}
+interface Props extends LangProps {}
 
 const { lang = "es" } = Astro.props;
 const t = getTranslation(lang);
 const content = t.planningAhead;
 
-const leftItems = content.items.slice(0, 3);
-const rightItems = content.items.slice(3, 6);
+const leftItems: string[] = content.items.slice(0, 3);
+const rightItems: string[] = content.items.slice(3, 6);
 
 // Styles
 const styles = {

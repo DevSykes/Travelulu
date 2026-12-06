@@ -1,8 +1,9 @@
 ---
+import type { Language } from "../../interfaces/interface";
 import Layout from "../../layouts/Layout.astro";
 import "../../styles/global.css";
 
-// Shared components
+// Shared sections
 import Header from "../../components/0-header.astro";
 import Contact from "../../components/6-contact.astro";
 import Footer from "../../components/7-footer.astro";
@@ -10,28 +11,30 @@ import Footer from "../../components/7-footer.astro";
 // Subpage sections
 import SearchBar from "../../components/plans/1-search-bar.astro";
 import SearchResults from "../../components/plans/2-results.astro";
-import Alerts from "../../components/plans/3-alerts.astro";
 
+// Static paths for supported languages
 export function getStaticPaths() {
   return [{ params: { lang: "es" } }, { params: { lang: "en" } }];
 }
 
+// Capture and narrow current language from URL
 const { lang } = Astro.params;
+const currentLang: Language = lang === "en" || lang === "es" ? lang : "es";
+
 const pageTitle =
-  lang === "es"
-    ? "Travelulu - Buscar hoteles y planes"
-    : "Travelulu - Find deals on hotels & plans";
+  currentLang === "es"
+    ? "Travelulu - Planes de viaje y alojamientos"
+    : "Travelulu - Trip plans and stays";
 ---
 
-<Layout title={pageTitle} lang={lang}>
-  <Header lang={lang} />
+<Layout title={pageTitle} lang={currentLang}>
+  <Header lang={currentLang} />
 
   <main>
-    <SearchBar lang={lang} />
-    <SearchResults lang={lang} />
-    <Alerts lang={lang} />
-    <Contact lang={lang} />
+    <SearchBar lang={currentLang} />
+    <SearchResults lang={currentLang} />
+    <Contact lang={currentLang} />
   </main>
 
-  <Footer lang={lang} />
+  <Footer lang={currentLang} />
 </Layout>

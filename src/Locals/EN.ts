@@ -1,3 +1,5 @@
+import type { Translations } from "../interfaces/interface";
+
 export const localsEN = {
   tripPlans: {
     logo: "Travelulu",

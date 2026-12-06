@@ -1,9 +1,8 @@
 ---
-import { getTranslation } from "../Locals/index.js";
+import type { LangProps, NavLinkItem } from "../interfaces/interface";
+import { getTranslation } from "../Locals/index";
 
-interface Props {
-  lang: string;
-}
+interface Props extends LangProps {}
 
 const { lang = "es" } = Astro.props;
 const t = getTranslation(lang);
@@ -69,16 +68,11 @@ const menu = {
   ...(t?.navMenu ?? {}),
 };
 
-// Normaliza por si los items vienen como { label, href } o como string
-const serviceLabels: string[] = (menu.servicesItems ?? []).map(
-  (item: string | { label: string }) =>
-    typeof item === "string" ? item : item.label,
-);
+const toLabels = (items: Array<string | NavLinkItem> | undefined): string[] =>
+  (items ?? []).map((item) => (typeof item === "string" ? item : item.label));
 
-const continentLabels: string[] = (menu.continentsItems ?? []).map(
-  (item: string | { label: string }) =>
-    typeof item === "string" ? item : item.label,
-);
+const serviceLabels: string[] = toLabels(menu.servicesItems);
+const continentLabels: string[] = toLabels(menu.continentsItems);
 
 const homeHref = `/${lang}`;
 const plansHref = `/${lang}/plans`;
@@ -231,7 +225,7 @@ const styles = {
         </button>
 
         <ul data-accordion-panel class={styles.accordionPanel}>
-          {serviceLabels.map((label: string) => (
+          {serviceLabels.map((label) => (
             <li>
               <button
                 type="button"
@@ -280,7 +274,7 @@ const styles = {
         </button>
 
         <ul data-accordion-panel class={styles.accordionPanel}>
-          {continentLabels.map((label: string) => (
+          {continentLabels.map((label) => (
             <li>
               <button
                 type="button"
@@ -322,12 +316,12 @@ const styles = {
 </header>
 
 <script>
-  const openBtn = document.querySelector("[data-menu-open]");
-  const closeBtn = document.querySelector("[data-menu-close]");
-  const drawer = document.querySelector("[data-nav-drawer]");
-  const backdrop = document.querySelector("[data-menu-backdrop]");
+  const openBtn = document.querySelector<HTMLElement>("[data-menu-open]");
+  const closeBtn = document.querySelector<HTMLElement>("[data-menu-close]");
+  const drawer = document.querySelector<HTMLElement>("[data-nav-drawer]");
+  const backdrop = document.querySelector<HTMLElement>("[data-menu-backdrop]");
 
-  function openMenu() {
+  function openMenu(): void {
     drawer?.classList.remove("translate-x-full");
     drawer?.setAttribute("aria-hidden", "false");
     openBtn?.setAttribute("aria-expanded", "true");
@@ -335,7 +329,7 @@ const styles = {
     document.body.style.overflow = "hidden";
   }
 
-  function closeMenu() {
+  function closeMenu(): void {
     drawer?.classList.add("translate-x-full");
     drawer?.setAttribute("aria-hidden", "true");
     openBtn?.setAttribute("aria-expanded", "false");
@@ -347,21 +341,23 @@ const styles = {
   closeBtn?.addEventListener("click", closeMenu);
   backdrop?.addEventListener("click", closeMenu);
 
-  document.addEventListener("keydown", (event) => {
+  document.addEventListener("keydown", (event: KeyboardEvent) => {
     if (event.key === "Escape") {
       closeMenu();
     }
   });
 
-  document.querySelectorAll("[data-drawer-link]").forEach((link) => {
-    link.addEventListener("click", closeMenu);
-  });
+  document
+    .querySelectorAll<HTMLElement>("[data-drawer-link]")
+    .forEach((link) => {
+      link.addEventListener("click", closeMenu);
+    });
 
   // Accordions
-  document.querySelectorAll("[data-accordion]").forEach((acc) => {
-    const trigger = acc.querySelector("[data-accordion-trigger]");
-    const panel = acc.querySelector("[data-accordion-panel]");
-    const chevron = acc.querySelector("[data-accordion-chevron]");
+  document.querySelectorAll<HTMLElement>("[data-accordion]").forEach((acc) => {
+    const trigger = acc.querySelector<HTMLElement>("[data-accordion-trigger]");
+    const panel = acc.querySelector<HTMLElement>("[data-accordion-panel]");
+    const chevron = acc.querySelector<HTMLElement>("[data-accordion-chevron]");
 
     trigger?.addEventListener("click", () => {
       const isExpanded = trigger.getAttribute("aria-expanded") === "true";
@@ -375,31 +371,37 @@ const styles = {
   });
 
   // Selectable options inside Services / Continents
-  document.querySelectorAll("[data-select-option]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const group = btn.getAttribute("data-select-option");
-      const isSelected = btn.getAttribute("aria-pressed") === "true";
+  document
+    .querySelectorAll<HTMLElement>("[data-select-option]")
+    .forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const group = btn.getAttribute("data-select-option");
+        const isSelected = btn.getAttribute("aria-pressed") === "true";
 
-      document
-        .querySelectorAll(`[data-select-option="${group}"]`)
-        .forEach((otherBtn) => {
-          otherBtn.setAttribute("aria-pressed", "false");
-          otherBtn.classList.remove("bg-white/20", "font-semibold");
-          otherBtn
+        document
+          .querySelectorAll<HTMLElement>(`[data-select-option="${group}"]`)
+          .forEach((otherBtn) => {
+            otherBtn.setAttribute("aria-pressed", "false");
+            otherBtn.classList.remove("bg-white/20", "font-semibold");
+            otherBtn
+              .querySelector("[data-check-indicator]")
+              ?.classList.add("hidden");
+          });
+
+        if (!isSelected) {
+          btn.setAttribute("aria-pressed", "true");
+          btn.classList.add("bg-white/20", "font-semibold");
+          btn
             .querySelector("[data-check-indicator]")
-            ?.classList.add("hidden");
-        });
-
-      if (!isSelected) {
-        btn.setAttribute("aria-pressed", "true");
-        btn.classList.add("bg-white/20", "font-semibold");
-        btn.querySelector("[data-check-indicator]")?.classList.remove("hidden");
-      }
+            ?.classList.remove("hidden");
+        }
+      });
     });
-  });
 
   // Scroll smoothly to Contact section (last <section> inside <main>, right before <footer>)
-  const contactBtn = document.querySelector("[data-scroll-contact]");
+  const contactBtn = document.querySelector<HTMLElement>(
+    "[data-scroll-contact]",
+  );
   contactBtn?.addEventListener("click", () => {
     closeMenu();
     const sections = document.querySelectorAll("main section");
@@ -415,8 +417,12 @@ const styles = {
   });
 
   // Toggle privacy panel inside drawer
-  const privacyBtn = document.querySelector("[data-toggle-privacy]");
-  const privacyPanel = document.querySelector("[data-privacy-panel]");
+  const privacyBtn = document.querySelector<HTMLElement>(
+    "[data-toggle-privacy]",
+  );
+  const privacyPanel = document.querySelector<HTMLElement>(
+    "[data-privacy-panel]",
+  );
   privacyBtn?.addEventListener("click", () => {
     const isOpen = privacyBtn.getAttribute("aria-expanded") === "true";
     const nextState = !isOpen;

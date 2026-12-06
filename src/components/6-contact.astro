@@ -1,9 +1,8 @@
 ---
-import { getTranslation } from "../Locals/index.js";
+import type { LangProps } from "../interfaces/interface";
+import { getTranslation } from "../Locals/index";
 
-interface Props {
-  lang: string;
-}
+interface Props extends LangProps {}
 
 const { lang = "es" } = Astro.props;
 const t = getTranslation(lang);

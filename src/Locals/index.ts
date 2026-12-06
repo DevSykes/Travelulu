@@ -1,11 +1,15 @@
-import { localsES } from "./ES";
+import type { Language, Translations } from "../interfaces/interface";
 import { localsEN } from "./EN";
+import { localsES } from "./ES";
 
-const translations = {
-  es: localsES,
+export const locals: Record<Language, Translations> = {
   en: localsEN,
+  es: localsES,
 };
 
-export const getTranslation = (lang) => {
-  return translations[lang] || translations["es"];
+export const getTranslation = (lang?: string): Translations => {
+  if (lang === "en" || lang === "es") {
+    return locals[lang];
+  }
+  return locals.es;
 };

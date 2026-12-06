@@ -1,4 +1,5 @@
 ---
+import type { Language } from "../../interfaces/interface";
 import Layout from "../../layouts/Layout.astro";
 import "../../styles/global.css";
 
@@ -17,25 +18,27 @@ export function getStaticPaths() {
   return [{ params: { lang: "es" } }, { params: { lang: "en" } }];
 }
 
-// Capture current language from URL
+// Capture and narrow current language from URL
 const { lang } = Astro.params;
+const currentLang: Language = lang === "en" || lang === "es" ? lang : "es";
+
 const pageTitle =
-  lang === "es"
+  currentLang === "es"
     ? "Travelulu - Planifica tu próximo viaje"
     : "Travelulu - Plan your next trip";
 ---
 
-<Layout title={pageTitle} lang={lang}>
-  <Header lang={lang} />
+<Layout title={pageTitle} lang={currentLang}>
+  <Header lang={currentLang} />
 
   <main>
-    <TripPlans lang={lang} />
-    <TravelTools lang={lang} />
-    <Gallery lang={lang} />
-    <Planning lang={lang} />
-    <Testimonials lang={lang} />
-    <Contact lang={lang} />
+    <TripPlans lang={currentLang} />
+    <TravelTools lang={currentLang} />
+    <Gallery lang={currentLang} />
+    <Planning lang={currentLang} />
+    <Testimonials lang={currentLang} />
+    <Contact lang={currentLang} />
   </main>
 
-  <Footer lang={lang} />
+  <Footer lang={currentLang} />
 </Layout>

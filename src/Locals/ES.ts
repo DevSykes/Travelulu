@@ -1,4 +1,6 @@
-export const localsES = {
+import type { Translations } from "../interfaces/interface";
+
+export const localsES: Translations = {
   tripPlans: {
     logo: "Travelulu",
     navMenuAlt: "Abrir menú de navegación",

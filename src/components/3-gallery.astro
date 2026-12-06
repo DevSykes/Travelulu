@@ -1,10 +1,9 @@
 ---
-import { getTranslation } from "../Locals/index.js";
+import type { GalleryItem, LangProps } from "../interfaces/interface";
+import { getTranslation } from "../Locals/index";
 import "swiper/css";
 
-interface Props {
-  lang: string;
-}
+interface Props extends LangProps {}
 
 const { lang = "es" } = Astro.props;
 const t = getTranslation(lang);
@@ -53,7 +52,7 @@ const styles = {
     <!-- Swiper Carousel -->
     <div class={styles.swiperContainer} id="gallery-swiper">
       <div class={styles.swiperWrapper}>
-        {content.items.map((photo: any) => (
+        {content.items.map((photo: GalleryItem) => (
           <div class={styles.slide}>
             <img
               src={photo.image}
@@ -71,8 +70,8 @@ const styles = {
 <script>
   import Swiper from "swiper";
 
-  const initGallerySwiper = () => {
-    const swiperEl = document.querySelector("#gallery-swiper") as HTMLElement;
+  const initGallerySwiper = (): void => {
+    const swiperEl = document.querySelector<HTMLElement>("#gallery-swiper");
     if (!swiperEl) return;
 
     new Swiper(swiperEl, {

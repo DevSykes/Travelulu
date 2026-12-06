@@ -1,10 +1,9 @@
 ---
-import { getTranslation } from "../Locals/index.js";
+import type { LangProps, TestimonialItem } from "../interfaces/interface";
+import { getTranslation } from "../Locals/index";
 import "swiper/css";
 
-interface Props {
-  lang: string;
-}
+interface Props extends LangProps {}
 
 const { lang = "es" } = Astro.props;
 const t = getTranslation(lang);
@@ -110,7 +109,7 @@ const styles = {
     <!-- Swiper Carousel -->
     <div class={styles.swiperContainer} id="testimonials-swiper">
       <div class={styles.swiperWrapper}>
-        {content.items.map((item: any) => (
+        {content.items.map((item: TestimonialItem) => (
           <div class={styles.slide}>
             <article class={styles.card}>
               <div class={styles.avatarWrapper}>
@@ -140,10 +139,10 @@ const styles = {
   import Swiper from "swiper";
   import { Navigation } from "swiper/modules";
 
-  const initTestimonialsSwiper = () => {
-    const swiperEl = document.querySelector(
+  const initTestimonialsSwiper = (): void => {
+    const swiperEl = document.querySelector<HTMLElement>(
       "#testimonials-swiper",
-    ) as HTMLElement;
+    );
     if (!swiperEl) return;
 
     new Swiper(swiperEl, {

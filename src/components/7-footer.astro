@@ -1,9 +1,8 @@
 ---
-import { getTranslation } from "../Locals/index.js";
+import type { LangProps, NavLinkItem } from "../interfaces/interface";
+import { getTranslation } from "../Locals/index";
 
-interface Props {
-  lang: string;
-}
+interface Props extends LangProps {}
 
 const { lang = "es" } = Astro.props;
 const t = getTranslation(lang);
@@ -61,7 +60,7 @@ const styles = {
       <div class={styles.linksCol}>
         <h3 class={styles.colTitle}>{content.servicesTitle}</h3>
         <ul class={styles.linkList}>
-          {content.services.map((item: any) => (
+          {content.services.map((item: NavLinkItem) => (
             <li>
               <a href={item.href} class={styles.linkItem}>
                 {item.label}
@@ -75,7 +74,7 @@ const styles = {
       <div class={styles.linksCol}>
         <h3 class={styles.colTitle}>{content.continentsTitle}</h3>
         <ul class={styles.linkList}>
-          {content.continents.map((item: any) => (
+          {content.continents.map((item: NavLinkItem) => (
             <li>
               <a href={item.href} class={styles.linkItem}>
                 {item.label}
